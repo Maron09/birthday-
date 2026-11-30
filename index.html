@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Birthday countdown</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Shrikhand&display=swap" rel="stylesheet">
+<style>
+:root{
+  --plum:#2b0b4e; --plum-deep:#1c0636; --pink:#ff3d8b; --orange:#ff7a1a;
+  --gold:#ffc933; --aqua:#2ee6c5; --white:#fff6ff;
+  --display:"Shrikhand",Georgia,serif; --body:"Figtree",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--plum-deep)}
+body{
+  min-height:100vh;min-height:100svh;overflow-x:hidden;color:var(--white);
+  font-family:var(--body);
+  background:radial-gradient(120% 80% at 50% 0%,#52178a 0%,var(--plum) 45%,var(--plum-deep) 100%);
+  display:grid;place-items:center;padding:28px 20px 36px;
+}
+main{
+  width:100%;max-width:1120px;display:grid;gap:22px;text-align:center;
+  grid-template-areas:"title" "stage" "count" "actions";
+  grid-template-columns:minmax(0,1fr);
+}
+header{grid-area:title}
+h1{
+  font-family:var(--display);font-weight:400;line-height:1.08;
+  font-size:clamp(2.5rem,11vw,5.4rem);color:var(--gold);
+  text-shadow:.045em .045em 0 var(--pink),.09em .09em 0 rgba(0,0,0,.25);
+  overflow-wrap:anywhere;text-wrap:balance;
+}
+.sub{margin:14px auto 0;max-width:34ch;font-size:1.08rem;line-height:1.55}
+
+/* ---------- password screen ---------- */
+.gate{width:100%;max-width:400px;text-align:center}
+.gate h1{font-size:clamp(2.5rem,11vw,3.8rem)}
+.face{display:block;width:96px;height:96px;margin:0 auto 14px}
+.gate label{display:block;margin:24px 0 10px;font-weight:600;font-size:1.1rem}
+.gate input{
+  width:100%;font:600 1.15rem var(--body);text-align:center;color:var(--plum);background:var(--white);
+  border:0;border-radius:16px;padding:16px;box-shadow:0 5px 0 var(--pink);
+}
+.gate input:focus-visible{outline:3px solid var(--aqua);outline-offset:3px}
+.gate .hint{margin:18px 0 22px;line-height:1.5}
+.gate .error{min-height:1.5em;margin-top:18px;font-weight:600;color:var(--gold)}
+.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-10px)}50%{transform:translateX(8px)}75%{transform:translateX(-4px)}}
+
+/* ---------- stage ---------- */
+.stage{
+  grid-area:stage;position:relative;isolation:isolate;
+  width:100%;max-width:520px;margin:0 auto;height:clamp(320px,52svh,520px);
+}
+.ball{
+  position:absolute;top:34px;right:9%;width:58px;height:58px;border-radius:50%;
+  background:
+    radial-gradient(circle at 32% 28%,#fff 0 6%,transparent 30%),
+    radial-gradient(circle,transparent 45%,rgba(28,6,54,.65) 100%),
+    repeating-linear-gradient(0deg,transparent 0 7px,rgba(28,6,54,.55) 7px 8px),
+    repeating-linear-gradient(90deg,#d9c8ff 0 7px,#8f74c9 7px 8px);
+  background-size:100% 100%,100% 100%,100% 100%,32px 100%;
+  animation:spin 1.6s linear infinite;box-shadow:0 0 28px rgba(255,255,255,.35);
+}
+.ball::before{content:"";position:absolute;left:50%;bottom:100%;width:2px;height:34px;background:#bda8e8}
+.beam{
+  position:absolute;top:0;width:42%;height:88%;z-index:-1;pointer-events:none;
+  clip-path:polygon(44% 0,56% 0,100% 100%,0 100%);transform-origin:50% 0;
+  animation:sway 4s ease-in-out infinite alternate;
+}
+.beam.a{left:6%;background:linear-gradient(rgba(46,230,197,.4),transparent)}
+.beam.b{right:6%;background:linear-gradient(rgba(255,61,139,.45),transparent);animation-delay:-4s}
+.floor-wrap{position:absolute;left:0;right:0;bottom:0;height:46%;perspective:420px;z-index:-1}
+.floor{
+  position:absolute;inset:0;display:grid;gap:4px;padding:4px;
+  grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(5,1fr);
+  background:#12031f;transform:rotateX(52deg);transform-origin:50% 100%;
+}
+.floor i{background:#471877;border-radius:3px;transition:background .18s,box-shadow .18s}
+.floor i.on{background:var(--c);box-shadow:0 0 18px var(--c)}
+.dancer{
+  position:absolute;left:50%;bottom:13%;transform:translateX(-50%);
+  height:74%;width:72%;display:flex;align-items:flex-end;justify-content:center;
+}
+.dancer img{
+  max-width:100%;max-height:100%;border-radius:20px;border:5px solid var(--white);
+  box-shadow:0 16px 40px rgba(0,0,0,.45);
+}
+.placeholder{width:100%;height:100%;display:flex;align-items:flex-end;justify-content:center}
+.cup{width:100%;height:100%;overflow:visible}
+.cup g,.cup path,.cup ellipse{transform-box:view-box}
+.hop{transform-origin:120px 256px;animation:hop 1s ease-in-out infinite}
+.arm.l{transform-origin:66px 170px;animation:wave 1s ease-in-out infinite alternate}
+.arm.r{transform-origin:174px 170px;animation:wave 1s ease-in-out -1s infinite alternate}
+.leg.l{transform-origin:98px 218px;animation:kick-l 2s ease-in-out infinite}
+.leg.r{transform-origin:142px 218px;animation:kick-r 2s ease-in-out infinite}
+.flame{transform-origin:120px 36px;animation:flicker .25s ease-in-out infinite alternate}
+.eyes{transform-origin:120px 124px;animation:blink 3.2s infinite}
+.note{animation:float 2s ease-in-out infinite}
+.note.n2{animation-delay:-1s}
+@keyframes hop{
+  0%,50%,100%{transform:translateY(0) rotate(0) scale(1.04,.95)}
+  25%{transform:translateY(-14px) rotate(-8deg) scale(.98,1.03)}
+  75%{transform:translateY(-14px) rotate(8deg) scale(.98,1.03)}
+}
+@keyframes wave{from{transform:rotate(-22deg)}to{transform:rotate(30deg)}}
+@keyframes kick-l{0%,50%,100%{transform:rotate(0)}25%{transform:rotate(30deg)}}
+@keyframes kick-r{0%,50%,100%{transform:rotate(0)}75%{transform:rotate(-30deg)}}
+@keyframes flicker{from{transform:rotate(-8deg) scale(1)}to{transform:rotate(8deg) scale(.86,1.14)}}
+@keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+@keyframes float{0%{transform:translateY(12px);opacity:0}30%,70%{opacity:1}100%{transform:translateY(-26px);opacity:0}}
+[hidden]{display:none!important}
+
+/* ---------- countdown ---------- */
+.count{text-align:center;grid-area:count;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:100%;max-width:520px;margin:0 auto}
+.unit{background:var(--white);color:var(--plum);border-radius:16px;padding:10px 2px 9px;box-shadow:0 5px 0 var(--pink)}
+.unit b{display:block;font-family:var(--display);font-weight:400;font-size:clamp(1.9rem,9vw,3rem);line-height:1.15;font-variant-numeric:tabular-nums}
+.unit span{font-weight:600;font-size:.85rem}
+.actions{grid-area:actions}
+button{
+  font:800 1.05rem var(--body);color:var(--plum-deep);background:var(--aqua);border:0;cursor:pointer;
+  padding:15px 30px;border-radius:99px;box-shadow:0 5px 0 #0f8f7a;
+}
+button:active{transform:translateY(4px);box-shadow:0 1px 0 #0f8f7a}
+button:focus-visible{outline:3px solid var(--white);outline-offset:4px}
+
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:10}
+
+@media (min-width:900px){
+  main{
+    grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);column-gap:56px;text-align:left;
+    grid-template-areas:"title stage" "count stage" "actions stage";
+    grid-template-rows:auto auto auto;align-content:center;align-items:center;
+  }
+  header{align-self:end}
+  .actions{align-self:start}
+  main h1{font-size:clamp(3.2rem,5.6vw,4.8rem)}
+  .sub{margin-left:0}
+  .count{margin:6px 0 0}
+  .stage{height:min(76vh,600px);max-width:540px}
+}
+
+@keyframes spin{to{background-position:0 0,0 0,0 0,32px 0}}
+@keyframes sway{from{transform:rotate(-11deg)}to{transform:rotate(11deg)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="confetti" aria-hidden="true"></canvas>
+
+<form class="gate" id="gate" autocomplete="off" novalidate>
+  <svg class="face" id="face" viewBox="0 0 100 100" role="img" aria-label="Smiling face">
+    <circle cx="50" cy="50" r="46" fill="#ffc933"/>
+    <circle cx="35" cy="40" r="6" fill="#2b0b4e"/><circle cx="65" cy="40" r="6" fill="#2b0b4e"/>
+    <path id="mouth" d="M30 62 Q50 82 70 62" fill="none" stroke="#2b0b4e" stroke-width="6" stroke-linecap="round"/>
+  </svg>
+  <h1>Hey you</h1>
+  <label for="pass">What's the password?</label>
+  <input id="pass" type="text" autocapitalize="none" autocorrect="off" spellcheck="false" aria-describedby="hint error">
+  <p class="hint" id="hint"></p>
+  <button type="submit">Let me in</button>
+  <p class="error" id="error" role="alert"></p>
+</form>
+
+<main id="site" hidden>
+  <header>
+    <h1 id="headline">Wednesday is your day</h1>
+    <p class="sub" id="sub">This little cupcake couldn't wait. It's already dancing for you.</p>
+  </header>
+
+  <div class="stage">
+    <div class="beam a"></div><div class="beam b"></div>
+    <div class="ball" aria-hidden="true"></div>
+    <div class="floor-wrap" aria-hidden="true"><div class="floor" id="floor"></div></div>
+    <div class="dancer">
+      <img id="gif" alt="Me dancing for your birthday" hidden>
+      <div class="placeholder" id="placeholder">
+        <svg class="cup" viewBox="0 0 240 280" role="img" aria-label="A happy cupcake dancing">
+          <ellipse class="shadow" cx="120" cy="266" rx="62" ry="9" fill="#12031f" opacity=".55"/>
+          <g class="note n1" fill="#2ee6c5"><circle cx="26" cy="92" r="8"/><path d="M31 92V58l16 6v9l-11-4v23z"/></g>
+          <g class="note n2" fill="#ffc933"><circle cx="204" cy="66" r="8"/><path d="M209 66V32l16 6v9l-11-4v23z"/></g>
+          <g class="hop">
+            <g fill="none" stroke="#fff6ff" stroke-width="9" stroke-linecap="round">
+              <path class="leg l" d="M98 218 Q92 238 84 256 h-14"/>
+              <path class="leg r" d="M142 218 Q148 238 156 256 h14"/>
+              <path class="arm l" d="M66 170 Q38 168 30 140"/>
+              <path class="arm r" d="M174 170 Q202 168 210 140"/>
+            </g>
+            <!-- wrapper -->
+            <path d="M62 148 H178 L162 216 Q160 224 150 224 H90 Q80 224 78 216 Z" fill="#2ee6c5"/>
+            <path d="M84 156l7 62M108 156l3 62M132 156l-3 62M156 156l-7 62" stroke="#17b89c" stroke-width="6" stroke-linecap="round"/>
+            <!-- frosting -->
+            <path d="M58 156 C34 154 36 118 62 116 C58 90 86 78 100 86 C102 62 142 60 146 86 C164 76 188 92 178 116 C204 118 206 154 182 156 Q170 170 156 157 Q142 172 126 158 Q112 171 96 158 Q80 172 58 156 Z" fill="#ff8fc0"/>
+            <g stroke-width="6" stroke-linecap="round">
+              <path d="M74 106l9 5M158 98l8-6M184 134l-8 5" stroke="#ffc933"/>
+              <path d="M108 80l4 8M62 138l10-2" stroke="#8f5bff"/>
+              <path d="M136 80l-5 8M170 114l2 9" stroke="#fff6ff"/>
+            </g>
+            <!-- candle -->
+            <rect x="114" y="38" width="12" height="36" rx="3" fill="#ffc933"/>
+            <path d="M114 50l12-6M114 63l12-6" stroke="#ff7a1a" stroke-width="4"/>
+            <path class="flame" d="M120 6 C133 20 132 35 120 36 C108 35 107 20 120 6Z" fill="#ff7a1a"/>
+            <!-- face -->
+            <g class="eyes" fill="#2b0b4e">
+              <circle cx="98" cy="124" r="8"/><circle cx="142" cy="124" r="8"/>
+              <circle cx="101" cy="121" r="2.6" fill="#fff"/><circle cx="145" cy="121" r="2.6" fill="#fff"/>
+            </g>
+            <ellipse cx="82" cy="139" rx="9" ry="5" fill="#ff3d8b" opacity=".6"/>
+            <ellipse cx="158" cy="139" rx="9" ry="5" fill="#ff3d8b" opacity=".6"/>
+            <path d="M107 136 Q120 156 133 136 Z" fill="#2b0b4e" stroke="#2b0b4e" stroke-width="4" stroke-linejoin="round"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="count" id="count" role="timer" aria-label="Time left until the birthday">
+    <div class="unit"><b id="d">00</b><span>days</span></div>
+    <div class="unit"><b id="h">00</b><span>hours</span></div>
+    <div class="unit"><b id="m">00</b><span>minutes</span></div>
+    <div class="unit"><b id="s">00</b><span>seconds</span></div>
+  </div>
+
+  <div class="actions"><button type="button" id="boom">Throw confetti</button></div>
+</main>
+
+<script>
+/* ===== EDIT THESE ===== */
+const CONFIG = {
+  name: "Bussy",               // what the page calls her
+  password: "bussy",           // not case sensitive
+  hint: "What does Chi call you?",
+  gif: "",                     // optional: a GIF file next to this one replaces the cupcake
+  birthday: "2026-12-02T00:00:00+01:00"  // midnight, Lagos time, Wednesday
+};
+/* ====================== */
+
+const $ = id => document.getElementById(id);
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const colors = ["#ff3d8b", "#ff7a1a", "#ffc933", "#2ee6c5", "#8f5bff"];
+const pick = a => a[Math.floor(Math.random() * a.length)];
+
+if (CONFIG.name) {
+  $("headline").textContent = `${CONFIG.name}, Wednesday is yours`;
+}
+
+/* GIF: shown only once it loads, otherwise the placeholder stays */
+const gif = $("gif");
+gif.onload = () => { gif.hidden = false; $("placeholder").hidden = true; };
+if (CONFIG.gif) gif.src = CONFIG.gif;
+
+/* Dance floor */
+const tiles = Array.from({ length: 30 }, () => $("floor").appendChild(document.createElement("i")));
+function beat() {
+  tiles.forEach(t => {
+    const on = Math.random() < 0.34;
+    t.classList.toggle("on", on);
+    if (on) t.style.setProperty("--c", pick(colors));
+  });
+}
+beat();
+if (!calm) setInterval(beat, 500);
+
+/* Confetti */
+const canvas = $("confetti"), ctx = canvas.getContext("2d");
+let bits = [], running = false;
+function size() {
+  const r = devicePixelRatio || 1;
+  canvas.width = innerWidth * r; canvas.height = innerHeight * r;
+  ctx.setTransform(r, 0, 0, r, 0, 0);
+}
+addEventListener("resize", size); size();
+
+function burst(n = 140) {
+  for (let i = 0; i < n; i++) bits.push({
+    x: innerWidth / 2, y: innerHeight * 0.72,
+    vx: (Math.random() - 0.5) * 14, vy: -Math.random() * 17 - 4,
+    w: 6 + Math.random() * 7, a: Math.random() * 6.3,
+    spin: (Math.random() - 0.5) * 0.35, c: pick(colors)
+  });
+  if (!running) { running = true; requestAnimationFrame(draw); }
+}
+function draw() {
+  ctx.clearRect(0, 0, innerWidth, innerHeight);
+  bits.forEach(p => {
+    p.vy += 0.34; p.vx *= 0.985; p.vy *= 0.985;
+    p.x += p.vx; p.y += p.vy; p.a += p.spin;
+    ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a);
+    ctx.fillStyle = p.c; ctx.fillRect(-p.w / 2, -p.w / 4, p.w, p.w / 2);
+    ctx.restore();
+  });
+  bits = bits.filter(p => p.y < innerHeight + 30);
+  if (bits.length) requestAnimationFrame(draw);
+  else { running = false; ctx.clearRect(0, 0, innerWidth, innerHeight); }
+}
+$("boom").addEventListener("click", () => burst());
+
+/* Countdown. Add #party to the link to preview the birthday screen. */
+const target = new Date(CONFIG.birthday).getTime();
+let timer, partied = false;
+
+function party() {
+  if (partied) return;
+  partied = true;
+  clearInterval(timer);
+  $("headline").textContent = CONFIG.name ? `Happy birthday, ${CONFIG.name}!` : "Happy birthday!";
+  $("sub").textContent = "The wait is over. Today we dance for you.";
+  $("count").hidden = true;
+  if (!calm) { burst(220); setTimeout(() => burst(120), 900); }
+}
+
+function tick() {
+  const left = target - Date.now();
+  if (left <= 0 || location.hash === "#party") return party();
+  const s = Math.floor(left / 1000);
+  const parts = { d: s / 86400, h: (s % 86400) / 3600, m: (s % 3600) / 60, s: s % 60 };
+  for (const k in parts) $(k).textContent = String(Math.floor(parts[k])).padStart(2, "0");
+}
+/* Password screen: the countdown starts only once she's in */
+$("hint").textContent = `Hint: ${CONFIG.hint}`;
+const clean = t => t.trim().toLowerCase();
+function mood(sad) {
+  $("mouth").setAttribute("d", sad ? "M30 74 Q50 54 70 74" : "M30 62 Q50 82 70 62");
+  $("face").setAttribute("aria-label", sad ? "Frowning face" : "Smiling face");
+}
+$("pass").addEventListener("input", () => { mood(false); $("error").textContent = ""; });
+$("gate").addEventListener("submit", e => {
+  e.preventDefault();
+  const box = $("pass");
+  if (clean(box.value) !== clean(CONFIG.password)) {
+    $("error").textContent = box.value.trim() ? "Not quite. Read the hint and try again." : "Type the password first.";
+    box.classList.remove("shake"); void box.offsetWidth; box.classList.add("shake");
+    box.select();
+    mood(true);
+    return;
+  }
+  box.blur();
+  $("gate").hidden = true;
+  if (CONFIG.name) document.title = `${CONFIG.name}'s birthday countdown`;
+  $("site").hidden = false;
+  scrollTo(0, 0);
+  if (!calm) burst();
+  tick();
+  if (!partied) timer = setInterval(tick, 1000);
+  addEventListener("hashchange", () => location.hash === "#party" ? party() : location.reload());
+});
+</script>
+</body>
+</html>
