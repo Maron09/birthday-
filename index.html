@@ -128,6 +128,7 @@ button:active{transform:translateY(4px);box-shadow:0 1px 0 #0f8f7a}
 button:focus-visible{outline:3px solid var(--white);outline-offset:4px}
 
 .actions{display:flex;flex-wrap:wrap;gap:16px 12px;justify-content:center}
+#music{background:transparent;color:var(--white);box-shadow:inset 0 0 0 2px var(--aqua)}
 
 /* ---------- birthday message ---------- */
 .letter{
@@ -244,6 +245,7 @@ main.party{grid-template-areas:"title" "stage" "actions" "letter"}
   <div class="actions">
     <button type="button" id="read" hidden>Read my message</button>
     <button type="button" id="boom">Throw confetti</button>
+    <button type="button" id="music">Turn music off</button>
   </div>
 
   <article class="letter" id="letter" tabindex="-1" hidden>
@@ -264,6 +266,7 @@ const CONFIG = {
   password: "bussy",           // not case sensitive
   hint: "What does Chi call you?",
   gif: "",                     // optional: a GIF file next to this one replaces the cupcake
+  song: "",                    // optional: an audio file next to this one, e.g. "song.mp3"
   birthday: "2026-12-02T00:00:00+01:00"  // midnight, Lagos time, Wednesday
 };
 /* ====================== */
@@ -332,6 +335,71 @@ $("read").addEventListener("click", () => {
   $("letter").scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
 });
 
+/* Music. Browsers only allow sound after a tap, so it starts when she gets in.
+   Each note is [pitch, beats]; pitch 69 is A4, 0 is a rest. */
+const TUNES = {
+  waiting: [[76,1],[79,1],[84,2],[83,1],[79,1],[76,2],[77,1],[81,1],[84,1],[81,1],[79,3],[0,1],
+            [76,1],[79,1],[86,2],[84,1],[81,1],[77,2],[79,1],[76,1],[74,1],[79,1],[72,3],[0,1]],
+  // "Happy Birthday to You"
+  party: [[67,.75],[67,.25],[69,1],[67,1],[72,1],[71,2],[67,.75],[67,.25],[69,1],[67,1],[74,1],[72,2],
+          [67,.75],[67,.25],[79,1],[76,1],[72,1],[71,1],[69,2],[77,.75],[77,.25],[76,1],[72,1],[74,1],[72,2],[0,2]]
+};
+let audio, volume, loop, musicOn = true, track = null;
+
+function stopMusic() {
+  clearTimeout(loop);
+  if (volume) { volume.disconnect(); volume = null; }
+  if (track) track.pause();
+}
+function chime(pitch, t, level) {
+  const osc = audio.createOscillator(), env = audio.createGain();
+  osc.type = "sine";
+  osc.frequency.value = 440 * 2 ** ((pitch - 69) / 12);
+  env.gain.setValueAtTime(0.0001, t);
+  env.gain.exponentialRampToValueAtTime(level, t + 0.01);
+  env.gain.exponentialRampToValueAtTime(0.001, t + 1.4);   // let each note ring
+  osc.connect(env).connect(volume);
+  osc.start(t); osc.stop(t + 1.5);
+}
+function playTune() {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return;
+  audio = audio || new AC();
+  audio.resume();
+  volume = audio.createGain();
+  volume.gain.value = 0.16;
+  volume.connect(audio.destination);
+  const schedule = () => {
+    let t = audio.currentTime + 0.1, total = 0;
+    for (const [pitch, beats] of TUNES[partied ? "party" : "waiting"]) {
+      const long = beats * 0.48;
+      if (pitch) {
+        chime(pitch, t, 1);
+        chime(pitch + 12, t, 0.18);   // a faint higher ring, like a music box
+      }
+      t += long; total += long;
+    }
+    loop = setTimeout(schedule, total * 1000);
+  };
+  schedule();
+}
+function startMusic() {
+  stopMusic();
+  if (!musicOn) return;
+  if (!CONFIG.song) return playTune();
+  if (!track) { track = new Audio(CONFIG.song); track.loop = true; }
+  track.play().catch(playTune);   // fall back to the built-in tune
+}
+$("music").addEventListener("click", () => {
+  musicOn = !musicOn;
+  $("music").textContent = musicOn ? "Turn music off" : "Turn music on";
+  musicOn ? startMusic() : stopMusic();
+});
+document.addEventListener("visibilitychange", () => {
+  if ($("site").hidden || !musicOn) return;
+  document.hidden ? stopMusic() : startMusic();
+});
+
 /* Countdown. Add #party to the link to preview the birthday screen. */
 const target = new Date(CONFIG.birthday).getTime();
 let timer, partied = false;
@@ -340,6 +408,7 @@ function party() {
   if (partied) return;
   partied = true;
   clearInterval(timer);
+  const midVisit = !$("site").hidden && timer !== undefined;
   $("headline").textContent = CONFIG.name ? `Happy birthday, ${CONFIG.name}!` : "Happy birthday!";
   $("sub").textContent = "The wait is over, and I wrote you something.";
   $("site").classList.add("party");
@@ -347,6 +416,7 @@ function party() {
   $("read").hidden = false;
   $("count").hidden = true;
   if (!calm) { burst(220); setTimeout(() => burst(120), 900); }
+  if (midVisit) startMusic();   // midnight arrived while she was watching
 }
 
 function tick() {
@@ -382,6 +452,7 @@ $("gate").addEventListener("submit", e => {
   if (!calm) burst();
   tick();
   if (!partied) timer = setInterval(tick, 1000);
+  startMusic();
   addEventListener("hashchange", () => location.hash === "#party" ? party() : location.reload());
 });
 </script>
