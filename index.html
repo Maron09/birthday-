@@ -127,6 +127,20 @@ button{
 button:active{transform:translateY(4px);box-shadow:0 1px 0 #0f8f7a}
 button:focus-visible{outline:3px solid var(--white);outline-offset:4px}
 
+.actions{display:flex;flex-wrap:wrap;gap:16px 12px;justify-content:center}
+
+/* ---------- birthday message ---------- */
+.letter{
+  grid-area:letter;justify-self:center;width:100%;max-width:680px;margin-top:26px;text-align:left;
+  background:var(--white);color:var(--plum);border-radius:24px;padding:30px 24px;
+  box-shadow:0 8px 0 var(--pink),0 24px 50px rgba(0,0,0,.35);scroll-margin:24px;
+}
+.letter h2{font:400 clamp(1.6rem,6.5vw,2.2rem)/1.25 var(--display);margin-bottom:18px}
+.letter p{font-size:1.08rem;line-height:1.7}
+.letter p + p{margin-top:1em}
+.letter:focus-visible{outline:3px solid var(--aqua);outline-offset:5px}
+main.party{grid-template-areas:"title" "stage" "actions" "letter"}
+
 #confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:10}
 
 @media (min-width:900px){
@@ -136,7 +150,10 @@ button:focus-visible{outline:3px solid var(--white);outline-offset:4px}
     grid-template-rows:auto auto auto;align-content:center;align-items:center;
   }
   header{align-self:end}
-  .actions{align-self:start}
+  .actions{align-self:start;justify-content:flex-start}
+  main.party{grid-template-areas:"title stage" "actions stage" "letter letter";grid-template-rows:auto auto auto}
+  main.party header{align-self:end}
+  .letter{padding:44px 52px;margin-top:48px}
   main h1{font-size:clamp(3.2rem,5.6vw,4.8rem)}
   .sub{margin-left:0}
   .count{margin:6px 0 0}
@@ -224,7 +241,20 @@ button:focus-visible{outline:3px solid var(--white);outline-offset:4px}
     <div class="unit"><b id="s">00</b><span>seconds</span></div>
   </div>
 
-  <div class="actions"><button type="button" id="boom">Throw confetti</button></div>
+  <div class="actions">
+    <button type="button" id="read" hidden>Read my message</button>
+    <button type="button" id="boom">Throw confetti</button>
+  </div>
+
+  <article class="letter" id="letter" tabindex="-1" hidden>
+    <h2>Happy birthday, Bussy ❤️❤️</h2>
+    <p>I honestly don't know where to start because you're one of those people who mean so much more than words can properly explain. You're not just a friend to me, and I hope you never have to question how special you are to me.</p>
+    <p>I'm genuinely grateful to have you in my life. For your presence, your personality, the little things you do, the memories we've made, and even the moments when you drive me crazy 😂. I wouldn't trade the connection we share for anything.</p>
+    <p>As you step into another year, I pray life becomes kinder to you, your heart finds more reasons to smile, and everything you've quietly wished and hoped for begins to fall into place. May you experience genuine happiness, peace, growth, love and all the beautiful things you deserve.</p>
+    <p>I hope you never lose the beautiful parts of yourself that make you who you are. Keep shining, keep growing, and never forget how much you mean to me.</p>
+    <p>Happy birthday once again, Bussy. ❤️</p>
+    <p>Here's to more beautiful memories, more laughter and many more years of having you around. 🥂❤️</p>
+  </article>
 </main>
 
 <script>
@@ -297,6 +327,10 @@ function draw() {
   else { running = false; ctx.clearRect(0, 0, innerWidth, innerHeight); }
 }
 $("boom").addEventListener("click", () => burst());
+$("read").addEventListener("click", () => {
+  $("letter").focus({ preventScroll: true });
+  $("letter").scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
+});
 
 /* Countdown. Add #party to the link to preview the birthday screen. */
 const target = new Date(CONFIG.birthday).getTime();
@@ -307,7 +341,10 @@ function party() {
   partied = true;
   clearInterval(timer);
   $("headline").textContent = CONFIG.name ? `Happy birthday, ${CONFIG.name}!` : "Happy birthday!";
-  $("sub").textContent = "The wait is over. Today we dance for you.";
+  $("sub").textContent = "The wait is over, and I wrote you something.";
+  $("site").classList.add("party");
+  $("letter").hidden = false;
+  $("read").hidden = false;
   $("count").hidden = true;
   if (!calm) { burst(220); setTimeout(() => burst(120), 900); }
 }
